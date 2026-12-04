@@ -200,8 +200,11 @@ function play(){on=true;if(ytReady)try{yt.unMute();yt.setVolume(100);yt.playVide
 window.onYouTubeIframeAPIReady=function(){yt=new YT.Player('yt',{width:200,height:200,videoId:'GMs445idyVY',playerVars:{origin:(location.protocol.indexOf('http')==0?location.origin:undefined),autoplay:1,mute:1,loop:1,playlist:'GMs445idyVY',controls:0,playsinline:1,rel:0,modestbranding:1},events:{onReady:function(){ytReady=true;try{if(on){yt.unMute();yt.setVolume(100)}else yt.mute();yt.playVideo()}catch(e){}},onStateChange:function(e){if(e.data===0)yt.playVideo()}}})};
 /* music is on by default: try at load, else start on the very first touch/click */
 (function(){var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
-  function first(e){play();["pointerdown","touchstart","keydown","wheel"].forEach(function(t){document.removeEventListener(t,first,true)})}
-  ["pointerdown","touchstart","keydown","wheel"].forEach(function(t){document.addEventListener(t,first,true)})})();
+  var evs=["click","touchend","pointerup","mousedown","keydown"];
+  function heard(){try{return yt&&ytReady&&yt.getPlayerState()===1&&!yt.isMuted()}catch(e){return false}}
+  /* retry on every real tap/click until sound is actually playing */
+  function first(){play();setTimeout(function(){if(heard())evs.forEach(function(t){document.removeEventListener(t,first,true)})},700)}
+  evs.forEach(function(t){document.addEventListener(t,first,true)})})();
 function petals(){for(var i=0;i<22;i++){var p=document.createElement('div');p.className='p';p.textContent=['🌸','🌼','🌺'][i%3];p.style.left=Math.random()*100+'vw';p.style.animationDuration=(5+Math.random()*5)+'s';p.style.animationDelay=Math.random()*3+'s';document.body.appendChild(p);setTimeout(function(x){x.remove()},11000,p)}}
 document.getElementById('gate').onclick=function(){document.getElementById('gate').classList.add('off');play();petals();startFilm()};
 document.getElementById('rv').onclick=function(){var i=document.getElementById('info');i.classList.add('open');this.style.display='none';shower();setTimeout(function(){i.scrollIntoView({behavior:'smooth',block:'center'})},300)};
